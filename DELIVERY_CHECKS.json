@@ -1,14 +1,14 @@
 {
   "release": "UI162",
   "version": "1.34.61",
-  "status": "unpublished_company_candidate",
+  "status": "company_fleet_release_candidate",
   "target_branch": "release/corcovado",
-  "base_commit": "c994a90204ab21886930b22088f930a005771ddb",
-  "parent_runtime_manifest_sha256": "4cc01f2ea127053bf40e29ed5895958c1a478c133b98ee40dcdae4df3fb0fdb6",
-  "runtime_manifest_sha256": "3217f919702dda57e814676834cd417ead6be7dc6a7e38a6752c53d66e3085aa",
-  "verified_runtime_resources": 2828,
+  "base_commit": "540ae52c75e3f475d98d2ef2ff126f44c241ead0",
+  "parent_runtime_manifest_sha256": "3217f919702dda57e814676834cd417ead6be7dc6a7e38a6752c53d66e3085aa",
+  "runtime_manifest_sha256": "c2e9ae2a93867aa3b3e221e81b18eb296426d7d4d2b33444489929df58419991",
+  "verified_runtime_resources": 2838,
   "local_revision_verifier": "ops/verify_company_release.py",
-  "verification_scope": "Fictional company fixtures. A real, independently witnessed off-host restore is required before publishing.",
+  "verification_scope": "Fictional Company installations; normal named login, vessel-scoped Fleet operations, localized reports and private database upgrade, transfer and code rollback.",
   "historical_release": {
     "release": "UI162",
     "version": "1.34.61",
@@ -643,5 +643,19 @@
         "tests/browser_toolbox_talk_preview.cjs"
       ]
     }
+  },
+  "company_fleet": {
+    "target": "COMPANY",
+    "reference_demo_source": "62df8ac823f3c98e1739d349d16cfefe9582a5c0",
+    "additive_tables": [
+      "fleet_position_reports",
+      "fleet_tank_readings",
+      "fleet_consumption",
+      "fleet_consumption_grants"
+    ],
+    "compatible_rollback_revision": "0a9615a6c6452b4d849d0cbbbc79d11035c192af",
+    "compatible_rollback_manifest_sha256": "25a1e2c000a22f0105de539d536a0b6bbc2cc93c24d93712f3c6b93b0dfd271d",
+    "rollback_selective_project_export": "The legacy selective-project exporter stops on unknown Fleet tables; use the Fleet release to export a selection.",
+    "rollback_test": "tests/rehearse_company_fleet_rollback.py"
   }
 }

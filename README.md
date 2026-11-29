@@ -1,12 +1,18 @@
-# Candidato local da Corcovado
+# Fleet na Corcovado
 
-Este candidato parte da revisão `c994a90204ab21886930b22088f930a005771ddb` de `release/corcovado`. Para verificar uma revisão local exata e gerar o aplicativo em uma pasta nova, execute:
+Em **Frota**, abra o mapa para consultar posições informadas manualmente ou **Água e combustível** para comparar consumo. O horário de observação da posição e o intervalo dos gráficos são apresentados em UTC. Um dia sem lançamento não entra no total de dias registrados. PDF e Excel usam o período, as embarcações permitidas e o idioma da conta.
+
+Esta versão parte do commit `540ae52c75e3f475d98d2ef2ff126f44c241ead0`. Para verificar uma revisão exata e gerar o aplicativo em uma pasta nova, execute:
 
 ```sh
 python ops/verify_company_release.py --revision <SHA-completo> --output-runtime <pasta-nova>
 ```
 
-O verificador compara os arquivos do Git com `DEPLOYMENT_FILES.json`, reconstrói as etapas do Dockerfile e valida cada arquivo do aplicativo. Os testes deste candidato utilizam uma empresa fictícia. A publicação depende de uma restauração comprovada de uma cópia real da empresa em outra máquina.
+## Verificação e reversão da Frota
+
+O ensaio `python -B tests/rehearse_company_fleet_rollback.py all <revisoes.json> <pasta-nova>` cria uma instalação fictícia. No JSON, informe `repository`, `commit` e `runtime` para `historical` (origem dos registros), `previous` (versão de reversão com proteção do backup integral) e `candidate`. Cada revisão usa o SHA Git completo e o aplicativo já montado. O arquivo `receipt.json` contém os resultados que podem ser compartilhados.
+
+A atualização acrescenta tabelas de posições, medições de tanque, balanços e permissões de lançamento. Para reverter o código depois de gravar dados nessas tabelas, utilize a revisão de compatibilidade `0a9615a6c6452b4d849d0cbbbc79d11035c192af` no mesmo disco. Ela conserva as tabelas, a interface anterior e a restrição de backup integral a administradores quando há dados novos de Frota. A exportação seletiva de projeto volta a funcionar ao retornar à versão com Frota.
 
 ## Histórico do produto
 
