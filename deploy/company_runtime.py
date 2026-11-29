@@ -258,6 +258,8 @@ class CompanyAccess:
             elif method in ('GET', 'HEAD') and not path.startswith('/api/'):
                 language = ui_language(request.query_params.get('wl_lang'), self.locale)
             scope = {**scope, 'state': {**scope.get('state', {}), 'ui_language': language}}
+            if path == '/' and method in ('GET', 'HEAD'):
+                scope['state']['company_opening'] = True
             async def private_api(message):
                 if message['type'] == 'http.response.start' and path.startswith('/api/'):
                     message = dict(message)
