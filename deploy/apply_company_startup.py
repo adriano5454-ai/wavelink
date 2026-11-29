@@ -4,7 +4,7 @@ import runpy
 import sys
 
 BASE = Path(__file__).resolve().parent
-PARENT = '4cc01f2ea127053bf40e29ed5895958c1a478c133b98ee40dcdae4df3fb0fdb6'
+PARENT = 'd5b6af6544f8bc79b7a85d3ec6b78601bb28e23b3f494a083f9bcfd6955b9262'
 
 
 def once(source, old, new):
@@ -79,5 +79,5 @@ def transforms():
 if __name__ == '__main__':
     runpy.run_path(str(BASE / 'apply_editor_exit.py'))['apply'](
         Path(sys.argv[1]), parent=PARENT, overlays=(Path(__file__).name,),
-        previous_cache='ui162-source-pdf-viewer', cache='ui162-company-startup', suffix='company-startup',
+        previous_cache='ui162-company-toolbox-read', cache='ui162-company-startup', suffix='company-startup',
         scope='Recover an interrupted private workspace opening with a user-initiated same-tab GET.')

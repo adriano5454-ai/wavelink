@@ -5,7 +5,7 @@ import runpy
 import sys
 
 BASE = Path(__file__).resolve().parent
-PARENT = '4cc01f2ea127053bf40e29ed5895958c1a478c133b98ee40dcdae4df3fb0fdb6'
+PARENT = 'c221744bb8ed9cb1f16dccf669ef38aaba8b7792c11d48ba56ed2b066a8ef0ad'
 
 MESSAGES = {
     'Position request too large.': 'Os dados enviados para a posição no organograma excedem o tamanho permitido.',

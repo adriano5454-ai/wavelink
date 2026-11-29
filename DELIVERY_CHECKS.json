@@ -1,15 +1,27 @@
 {
   "release": "UI162",
   "version": "1.34.61",
-  "status": "validated_local_candidate",
-  "base_commit": "c7b427c5c46f134b0c9dc41191dee58b7496d521",
-  "base_tree": "c3daaf009ae66e32fa5503c8e84cd481b4304aa1",
-  "parent_runtime_manifest_sha256": "e34d89daa1892bcabc497aa75d43cb4d6df59d084de5462bbd9f95237ec76453",
-  "runtime_manifest_sha256": "f1cdd0dd19941cc66fda951698cc1fc8ede6293707bb89d9e73b17995639682c",
-  "verified_runtime_resources": 2620,
-  "overlay_resources": 183,
-  "normal_install_from_vendor_verified": true,
-  "validation": {
+  "status": "unpublished_company_candidate",
+  "target_branch": "release/corcovado",
+  "base_commit": "c994a90204ab21886930b22088f930a005771ddb",
+  "parent_runtime_manifest_sha256": "4cc01f2ea127053bf40e29ed5895958c1a478c133b98ee40dcdae4df3fb0fdb6",
+  "runtime_manifest_sha256": "3217f919702dda57e814676834cd417ead6be7dc6a7e38a6752c53d66e3085aa",
+  "verified_runtime_resources": 2828,
+  "local_revision_verifier": "ops/verify_company_release.py",
+  "verification_scope": "Fictional company fixtures. A real, independently witnessed off-host restore is required before publishing.",
+  "historical_release": {
+    "release": "UI162",
+    "version": "1.34.61",
+    "status": "validated_local_candidate",
+    "base_commit": "c7b427c5c46f134b0c9dc41191dee58b7496d521",
+    "base_tree": "c3daaf009ae66e32fa5503c8e84cd481b4304aa1",
+    "parent_runtime_manifest_sha256": "e34d89daa1892bcabc497aa75d43cb4d6df59d084de5462bbd9f95237ec76453",
+    "runtime_manifest_sha256": "f1cdd0dd19941cc66fda951698cc1fc8ede6293707bb89d9e73b17995639682c",
+    "verified_runtime_resources": 2620,
+    "overlay_resources": 183,
+    "normal_install_from_vendor_verified": true
+  },
+  "historical_validation": {
     "passes": {
       "inventory_service_and_exports": 67,
       "gateway_and_management_preview": 98,

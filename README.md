@@ -1,3 +1,15 @@
+# Candidato local da Corcovado
+
+Este candidato parte da revisão `c994a90204ab21886930b22088f930a005771ddb` de `release/corcovado`. Para verificar uma revisão local exata e gerar o aplicativo em uma pasta nova, execute:
+
+```sh
+python ops/verify_company_release.py --revision <SHA-completo> --output-runtime <pasta-nova>
+```
+
+O verificador compara os arquivos do Git com `DEPLOYMENT_FILES.json`, reconstrói as etapas do Dockerfile e valida cada arquivo do aplicativo. Os testes deste candidato utilizam uma empresa fictícia. A publicação depende de uma restauração comprovada de uma cópia real da empresa em outra máquina.
+
+## Histórico do produto
+
 # Wavelink 1.34.61
 
 [Inventário e demonstração pública](docs/WORKSPACE_UI162.md)
