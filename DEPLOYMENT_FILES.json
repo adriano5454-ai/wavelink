@@ -1848,7 +1848,7 @@
     "tests/home_news_fixture.py": "126e8ff32d38ad002c3801eb1855fe8248c0cff020f92f454fed010b9fb582a7",
     "tests/integration_probe.py": "c237fb4965c4240de801ba98094efc15f3b32022668713a6e00b0693c56e9e24",
     "tests/org_avatar_fixture.py": "df409aa3844df9e9a5c94ab701b652e9c113808cd99749ccd35df02d13b19dbe",
-    "tests/rehearse_company_fleet_rollback.py": "1e717b09573f1f8976f766af553d402a4b42f03f6bc900ff43d4e1bf00507359",
+    "tests/rehearse_company_fleet_rollback.py": "2f8855085a17f1801a7ddf5516c8332a7511dbfe52e90bca6dcaf515fecd273b",
     "tests/requirements-ui120.txt": "9895e46fba930d4628665020eacd2deb7174fb11e71b5d12c3c0f77c8b2d9a6b",
     "tests/rootless_nginx_probe.py": "8180cf913ee408f5e7a8ea617bf062d9b2b4d46c295a99333dd1676790860c62",
     "tests/run_ui120_checks.py": "8d28925be7991f9f2b2c87cab9447962b1f05f7a058a9309ba48d177c3a8c65e",

@@ -236,7 +236,7 @@ def exercise(run, phase, repo, runtime):
         day_path="/api/fleet/tank-readings"+q+"&site_id="+sid
         balance=dict(site_id=sid,version=ver,day=DAY,contents="fresh_water",unit="m3",opening=20,closing=19,received=4,produced=1,transfer_in=2,transfer_out=1,other_out=0)
         if phase in ("prior","rollback","forward"):
-            evidence["generic_backup"]=check_generic_backup(c,roles)
+            evidence["generic_backup"]=check_generic_backup(c,roles,phase)
         if phase=="post":
             action("report_position",dict(id=sid,version=ver,revision=0,lat=-19.25,lon=-38.75,observed=DAY+"T12:30Z",source="Fictional bridge report"))
             action("record_tank_reading",dict(site_id=sid,version=ver,tank="Fictional aft tank",contents="fresh_water",quantity=19,unit="m3",method="sounding",observed=DAY+"T12:45Z"))
@@ -263,7 +263,7 @@ def exercise(run, phase, repo, runtime):
                 assert get(day_path,k)["can_record_consumption"] is expected,(phase,k)
             if phase=="forward":
                 duplicate=action("record_consumption",balance,"stableposter",want=409)
-                assert "already" in str(duplicate).lower()
+                assert_expected_error(duplicate,"A balance already exists for this vessel, date and contents.")
                 action("record_consumption",dict(balance,day="2026-10-09"),"editedposter",want=403)
                 verify_legacy_list(c,roles["admin"]["headers"],e["rollback_list"])
             evidence["fleet_readback"]={"fresh_water_m3":7,"diesel_L":15,"tank_m3":19,"position_revision":1,"stable_posting":True,"edited_posting":phase!="forward"}
@@ -285,15 +285,24 @@ def exercise(run, phase, repo, runtime):
         write(run/"expectations.json",e)
     return evidence
 
-def check_generic_backup(client,roles):
-    """The historic HR certificate independently requires the project administrator."""
+def assert_expected_error(payload,english):
+    from app import profile_language
+    expected={english,*(profile_language.error_message(english,lang) for lang in ("en","pt-BR"))}
+    assert payload.get("error") in expected, ("unexpected error reason",payload.get("error"))
+
+
+def check_generic_backup(client,roles,phase):
+    """Check the precise denial across the supported release languages."""
+    from app import export_policy
+    fleet_guard=(phase=="forward" or (phase=="rollback" and hasattr(export_policy,"has_fleet_readings")))
+    classification="fleet" if fleet_guard else "hr"
+    expected=("Full backups containing vessel positions, readings, consumption or posting grants require a project administrator."
+              if fleet_guard else "Private HR records and retained evidence limit full database backups to project administrators. Use an authorised HR record view instead.")
     reasons={}
     for path in ("/api/backup/summary","/api/backup?confirm_sensitive=true"):
         response=client.get(path,headers=roles["backupsteward"]["headers"])
         assert response.status_code==403
-        reason=response.text.casefold()
-        classification="fleet" if "fleet" in reason else "hr" if "hr" in reason else None
-        assert classification, "delegated backup was denied for an unexpected reason"
+        assert_expected_error(response.json(),expected)
         reasons[path]=classification
     admin=roles["admin"]["headers"]
     assert client.get("/api/backup/summary",headers=admin).status_code==200
