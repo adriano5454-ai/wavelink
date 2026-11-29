@@ -283,3 +283,17 @@ def test_private_hr_http_errors_are_portuguese_and_bad_forms_write_nothing(compa
         assert invalid_amount.json()['error'] == 'Informe valor como número decimal, com no máximo duas casas decimais.'
         records = client.get('/api/hr/records?kind=expenses', headers=headers)
         assert records.status_code == 200 and records.json()['items'] == []
+
+
+@pytest.mark.parametrize(('message', 'translated', 'status'), [
+    ('Position request too large.', 'Os dados enviados para a posição no organograma excedem o tamanho permitido.', 413),
+    ('Invalid position.', 'Os dados da posição no organograma são inválidos.', 422),
+    ('This checklist ID already uses another location.', 'Este ID de checklist já está associado a outro local.', 409),
+])
+def test_position_and_checklist_validation_preserves_record_values(message, translated, status):
+    payload = {'error': message, 'notes': message, 'code': 'validation_error'}
+    for locale, expected in ((PT_BR, translated), ('en', message)):
+        responses = response_messages(payload, path='/api/hr/org-positions', locale=locale, status=status)
+        assert responses[0]['status'] == status
+        body = b''.join(part['body'] for part in responses[1:])
+        assert json.loads(body) == {**payload, 'error': expected}
