@@ -255,3 +255,27 @@ def test_entrypoint_forwards_explicit_setting_and_keeps_password_required():
     assert "DEMO_PUBLIC_ENTRY='YES' if public_entry else 'NO'" in src
     assert "required_env = ('DEMO_ACCESS_PASSWORD', 'DEMO_GUEST_LOGIN', 'DEMO_GUEST_PASSWORD')" in src
     assert src.index('public_entry = public_entry_enabled(') < src.index('cfg = prepare(')
+
+
+def test_public_rate_limit_page_and_retry(pub):
+    gate, client, clock = pub
+    gate.public_attempts.extend([clock[0]] * 20)
+    url = '/__demo/public?area=inventory'
+    browser = {'accept': 'text/html,application/xhtml+xml'}
+    response = client.get(url, headers=browser)
+    assert response.status_code == 429 and response.headers['retry-after'] == '300'
+    assert response.headers['content-type'].startswith('text/html')
+    assert response.headers['cache-control'] == 'no-store'
+    assert response.headers['vary'] == 'Accept'
+    assert 'set-cookie' not in response.headers and not gate.attempts
+    assert 'name="robots" content="noindex, nofollow"' in response.text
+    assert 'lang="en"' in response.text and 'lang="pt-BR"' in response.text
+    assert 'five minutes' in response.text and 'cinco minutos' in response.text
+    assert 'script' not in response.text.lower()
+    # The native link reopens the current public entry URL, including the module query.
+    assert 'href=""' in response.text
+    api = client.get(url, headers={'accept': 'application/json'})
+    assert api.status_code == 429 and api.headers['retry-after'] == '300'
+    assert api.json()['error'] and 'set-cookie' not in api.headers
+    clock[0] += 301
+    assert client.get(url, headers=browser).status_code == 200

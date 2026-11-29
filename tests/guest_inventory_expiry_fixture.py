@@ -82,6 +82,7 @@ async def main():
     parser.add_argument("--cert", type=Path, required=True)
     parser.add_argument("--key", type=Path, required=True)
     parser.add_argument("--port", type=int, default=19485, choices=range(1024, 65536), metavar="PORT")
+    parser.add_argument('--browser-test', choices=('inventory-expiry', 'startup-recovery'), default='inventory-expiry')
     args = parser.parse_args()
     repo = Path(__file__).resolve().parents[1]
     runtime, control = args.runtime.resolve(), args.control_dir.resolve()
@@ -110,8 +111,10 @@ async def main():
                     await asyncio.sleep(.1)
                 else:
                     raise RuntimeError("Local fixture did not start")
+                test_file = ('browser_demo_startup_recovery.cjs' if args.browser_test == 'startup-recovery'
+                             else 'browser_guest_inventory_expiry.cjs')
                 client = await asyncio.create_subprocess_exec(
-                    "node", str(repo / "tests/browser_guest_inventory_expiry.cjs"),
+                    "node", str(repo / "tests" / test_file),
                     f"https://127.0.0.1:{args.port}", str(control))
                 return await asyncio.wait_for(client.wait(), timeout=240)
             finally:

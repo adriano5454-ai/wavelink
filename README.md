@@ -221,3 +221,10 @@ A base local UI138 e o ZIP anterior foram preservados e conferidos. Não foi cri
 Esta etapa altera controles e textos da interface, sem introduzir tabela, migração ou contrato novo de gravação. Reverter para a UI138 correspondente não exige conversão de dados introduzida pela UI139, mas reintroduz os problemas de interface corrigidos nesta rodada. Permanecem as restrições anteriores: após salvar contatos na UI131, voltar só o código para UI130 é bloqueado; código e dados precisam ser compatíveis.
 
 Admin, usuário temporário, permissões e dados reais não foram alterados. Leia docs/UI139_GUIA.html, docs/UI139-cobertura.json e docs/UI139-pendencias.json para distinguir implementação, validação local e pendências.
+
+### Verificar uma revisão exata do Demo
+
+Execute a partir da raiz do repositório com o SHA completo de `release/demo`.
+`python ops/verify_demo_release.py --revision SHA_COMPLETO` confere os blobs do Git, reproduz a sequência do Dockerfile e verifica o manifesto e os arquivos do runtime final. Acrescente `--output-runtime PASTA_NOVA` para manter o runtime para os testes. Após a publicação, `--live` exige que a CLI autenticada do Render confirme esse mesmo SHA no Demo.
+
+Ao preparar uma versão, faça um commit local com todos os arquivos de entrada e execute `python ops/verify_demo_release.py --revision SHA_DAS_ENTRADAS --write-manifest`. Revise e faça commit de `DEPLOYMENT_FILES.json`, depois valide o SHA desse último commit. Em uma entrega sem Git, `python deploy/materialize_runtime.py PASTA_NOVA` reproduz o runtime e o confere com o manifesto incluído.

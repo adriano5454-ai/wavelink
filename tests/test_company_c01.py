@@ -22,7 +22,7 @@ from app.store import Problem
 
 SOURCE=Path(os.environ['WAVELINK_TEST_SOURCE']).resolve()
 ENV=dict(COMPANY_ID='fictional-company',COMPANY_NAME='Fictional Company',PUBLIC_URL='https://company.example.test',
-         INITIALISE_COMPANY='YES_FIRST_DEPLOY_ONLY',COMPANY_ADMIN_LOGIN='admin',COMPANY_INITIAL_PASSWORD='init12',
+         INITIALISE_COMPANY='YES_FIRST_DEPLOY_ONLY',COMPANY_ADMIN_LOGIN='admin',COMPANY_INITIAL_PASSWORD='Fictional-bootstrap-2026!',
          COMPANY_SETUP_KEY='Fictional-only-setup-key-abcdef0123456789')
 PASS='Fictional permanent passphrase 654.'
 

@@ -456,6 +456,24 @@ h1 {{margin-top:0}}#error {{color:#9d2534;white-space:pre-wrap}}
             '</main><script>' + script + '</script></body></html>'
         )
 
+    @staticmethod
+    def public_rate_limit_page() -> HTMLResponse:
+        return HTMLResponse("""<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow"><title>WaveLink Demo · Please try again</title>
+<style>
+body{margin:0;background:#eef2f6;color:#182b40;font:1rem/1.5 system-ui,sans-serif}
+main{box-sizing:border-box;max-width:32rem;margin:8vh auto;padding:1.5rem;background:white}
+h1{margin:0}a{display:inline-block;padding:.7rem 1rem;background:#075762;color:white;border-radius:.3rem}
+a:focus-visible{outline:3px solid #182b40;outline-offset:3px}
+</style></head><body><main>
+<h1>WaveLink Demo</h1>
+<p>The demo is busy. Wait five minutes, then try again.</p>
+<p lang="pt-BR">A demonstração está ocupada. Aguarde cinco minutos e tente novamente.</p>
+<a href="">Try again / <span lang="pt-BR">Tentar novamente</span></a>
+</main></body></html>""", status_code=429, headers={**HEADERS, 'Retry-After': '300', 'Vary': 'Accept'})
+
     async def public(self, request: Request):
         """Opt-in anonymous entry into the existing fictional guest account.
 
@@ -467,9 +485,11 @@ h1 {{margin-top:0}}#error {{color:#9d2534;white-space:pre-wrap}}
         if request.method != 'GET':
             return Response(status_code=405, headers={**HEADERS, 'Allow': 'GET'})
         if not self.register_attempt(public=True):
+            if 'text/html' in request.headers.get('accept', '').lower():
+                return self.public_rate_limit_page()
             return JSONResponse(
                 {'error': 'Too many guest openings. Wait five minutes and try again.'},
-                status_code=429, headers={**HEADERS, 'Retry-After': '300'})
+                status_code=429, headers={**HEADERS, 'Retry-After': '300', 'Vary': 'Accept'})
         if self.showcase is not None:
             response = HTMLResponse(self.public_bootstrap_page(self.showcase.admission(),
                 request.query_params.get('area')), headers=BOOT_HEADERS)
