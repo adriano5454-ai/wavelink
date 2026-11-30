@@ -1,14 +1,14 @@
 {
   "release": "UI162",
   "version": "1.34.61",
-  "status": "company_fleet_release_candidate",
+  "status": "company_hr_readiness_release_candidate",
   "target_branch": "release/corcovado",
-  "base_commit": "540ae52c75e3f475d98d2ef2ff126f44c241ead0",
-  "parent_runtime_manifest_sha256": "3217f919702dda57e814676834cd417ead6be7dc6a7e38a6752c53d66e3085aa",
-  "runtime_manifest_sha256": "c2e9ae2a93867aa3b3e221e81b18eb296426d7d4d2b33444489929df58419991",
-  "verified_runtime_resources": 2838,
+  "base_commit": "1dee190a818854001c87ab4da806f779ad52990d",
+  "parent_runtime_manifest_sha256": "c2e9ae2a93867aa3b3e221e81b18eb296426d7d4d2b33444489929df58419991",
+  "runtime_manifest_sha256": "d21c73d797e81ec45a69b05d28d8efac8b8c44cb1608b725b3df77010589788b",
+  "verified_runtime_resources": 2851,
   "local_revision_verifier": "ops/verify_company_release.py",
-  "verification_scope": "Fictional Company installations; normal named login, vessel-scoped Fleet operations, localized reports and private database upgrade, transfer and code rollback.",
+  "verification_scope": "Fictional named Company accounts, HR reports and simulation, scoped readiness, Portuguese original PDF preview, Fleet scale and Help. Same-disk upgrade, restart, code rollback and forward rehearsal.",
   "historical_release": {
     "release": "UI162",
     "version": "1.34.61",
@@ -657,5 +657,12 @@
     "compatible_rollback_manifest_sha256": "25a1e2c000a22f0105de539d536a0b6bbc2cc93c24d93712f3c6b93b0dfd271d",
     "rollback_selective_project_export": "The legacy selective-project exporter stops on unknown Fleet tables; use the Fleet release to export a selection.",
     "rollback_test": "tests/rehearse_company_fleet_rollback.py"
+  },
+  "company_hr_readiness": {
+    "asset_stage": "deploy/apply_company_hr_readiness.py",
+    "schema": "unchanged from 1dee190",
+    "sign_in": "existing named Company login",
+    "simulation_fixture_sha256": "159b94e81f40b83b34905fadc2c2e3b2d1a7a097b7c968e06f6365ac876ca7ca",
+    "fictional_data_scope": "static training fixture behind named HR authorization; no Company database rows created by the simulator"
   }
 }

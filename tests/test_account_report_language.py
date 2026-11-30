@@ -182,5 +182,53 @@ class AccountReportLanguage(TestCase):
         self.assertEqual(report_language(),"pt-BR")
 
 
+    def test_hr_pdfs_match_authorized_spreadsheet_rows_and_named_locale(self):
+        today = date.today()
+        dates = {"start_on":str(today-timedelta(days=30)), "end_on":str(today+timedelta(days=20))}
+        first = self.client.get("/api/hr/workspace", headers=self.admin_headers, params=dates)
+        self.assertEqual(first.status_code, 200)
+        expense = next(r for r in first.json()["records"] if r["kind"] == "expenses")
+        scope = dict(dates, user_id=expense["user_id"])
+        labels = {False:("Employee", "Staffing need"), True:("Colaborador", "Necessidade")}
+        for headers, pt in ((self.admin_headers, True), (self.english_headers, False)):
+            workspace = self.client.get("/api/hr/workspace", headers=headers, params=scope).json()
+            self.assertEqual(set(workspace["report_tokens"]), set(TITLES))
+            for kind, token in workspace["report_tokens"].items():
+                with self.subTest(kind=kind, pt=pt):
+                    query = dict(scope, token=token)
+                    url = "/api/hr/reports/" + kind
+                    def get(format, **extra):
+                        return self.client.get(url + "." + format, headers=headers, params={**query, **extra})
+                    book, pdf = get("xlsx"), get("pdf")
+                    self.assertEqual((book.status_code,pdf.status_code), (200,200))
+                    self.assertTrue(pdf.content.startswith(b"%PDF-"))
+                    self.assertEqual(pdf.headers["Content-Type"], "application/pdf")
+                    self.assertIn("no-store", pdf.headers["Cache-Control"])
+                    self.assertIn(".pdf", pdf.headers["Content-Disposition"])
+                    doc = pdf_text(pdf.content)
+                    # A PDF layout can wrap a long token mid-word. Compare printable text without layout whitespace.
+                    compact = "".join(doc.split())
+                    rows, _ = sheet(book.content)
+                    heading = next(i for i,row in enumerate(rows) if row and row[0] in labels[pt])
+                    self.assertIn(TITLES[kind][int(pt)], doc)
+                    for meta in rows[:heading]:
+                        if len(meta) == 1:
+                            self.assertIn("".join(meta[0].split()), compact)
+                    names = [row[0 if kind=="needs" else 1] for row in rows[heading+1:] if len(row)>1]
+                    for name in names:
+                        self.assertIn("".join(name.split()), compact)
+                    if not names:
+                        self.assertIn("Nenhum registro" if pt else "No records", doc)
+                    self.assertNotIn("DADOS FICTÍCIOS", doc)
+                    self.assertNotIn("DEMO DATA", doc)
+                    self.assertEqual(get("pdf", token="stale-fictional-token").status_code, 409)
+                    self.assertEqual(get("pdf", project="different-fictional-project").status_code, 409)
+        query = dict(scope, token=workspace["report_tokens"]["expenses"])
+        url = "/api/hr/reports/expenses.pdf"
+        self.assertEqual(self.client.get(url, headers=self.viewer_headers, params=query).status_code, 403)
+        self.assertEqual(self.client.get(url, params=query).status_code, 401)
+        self.assertEqual(self.client.get(url, headers={**self.admin_headers,"X-AJ-Hub-ID":"fictional-other"}, params=query).status_code, 409)
+
+
 if __name__=="__main__":
     main()

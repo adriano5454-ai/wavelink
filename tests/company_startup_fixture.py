@@ -38,7 +38,7 @@ def tls_files(folder):
     return str(certificate), str(private)
 
 
-def run(runtime, baseline):
+def run(runtime, baseline, readiness=False):
     if sys.platform == 'win32':
         asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
     repo = Path(__file__).resolve().parents[1]
@@ -87,7 +87,8 @@ def run(runtime, baseline):
                 if not thread.is_alive(): raise RuntimeError('Fictional company failed to start')
                 time.sleep(.1)
             else: raise TimeoutError('Fictional company startup')
-            args = ['node', str(repo / 'tests/browser_company_startup.cjs'), origin]
+            scenario = 'browser_company_readiness.cjs' if readiness else 'browser_company_startup.cjs'
+            args = ['node', str(repo / 'tests' / scenario), origin]
             if baseline: args.append('--baseline')
             return subprocess.run(args, env={**os.environ, 'WL_FIXTURE_LOGIN_PASSWORD':password}, timeout=175).returncode
         finally:
@@ -99,5 +100,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('runtime', type=Path)
     parser.add_argument('--baseline', action='store_true')
+    parser.add_argument('--readiness', action='store_true', help='Exercise the fictional private readiness workflow instead of startup recovery')
     args = parser.parse_args()
-    sys.exit(run(args.runtime, args.baseline))
+    sys.exit(run(args.runtime, args.baseline, args.readiness))

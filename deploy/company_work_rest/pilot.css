@@ -1,0 +1,43 @@
+.wrp-pilot .wrp-members{width:100%;border-collapse:collapse;table-layout:fixed;text-align:start}
+.wrp-pilot .wrp-members th,.wrp-pilot .wrp-members td{padding:.4rem .65rem;border:0;border-bottom:1px solid var(--wr-line);vertical-align:middle}
+.wrp-pilot .wrp-members thead th{font-size:.76rem;color:var(--wr-muted);font-weight:700;background:var(--wr-canvas);text-align:start}
+.wrp-pilot .wrp-members th:first-child{width:48%;padding-inline-start:.25rem}
+.wrp-pilot .wrp-members td{font-size:.86rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.wrp-pilot .wrp-members tbody tr:last-child :is(th,td){border-bottom:0}
+.wrp-pilot .wrp-members .wr-person{color:var(--wr-teal);text-decoration:underline;text-underline-offset:.15em}
+.wrp-pilot .wrp-members .wr-person small{color:var(--wr-muted);text-decoration:none}
+.wrp-pilot .wrp-members .wr-person[aria-expanded=true]{background:var(--wr-tint)}
+.wrp-pilot .wrp-badge{display:inline-block;background:#e9f0f4;border:1px solid #adc0cb;border-radius:6px;padding:.16em .47em;color:#254358;font-size:.78rem;line-height:1.4;font-weight:700}
+.wrp-pilot [data-wrp-status=submitted]{color:#15506b;background:#e4f1fb;border-color:#9abdd3}
+.wrp-pilot [data-wrp-status=returned]{color:#794513;background:#fff2e0;border-color:#d9b683}
+.wrp-pilot [data-wrp-status=approved]{color:#135949;background:#e0f2ed;border-color:#8fbbb2}
+.wrp-pilot .wrp-actions{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.wrp-pilot .wrp-lock{border-inline-start:3px solid #7195a5;padding:.55rem .75rem;background:var(--wr-canvas);font-size:.87rem}
+.wrp-pilot .wrp-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.35rem}
+.wrp-pilot .wrp-cell{width:100%;min-height:68px;min-width:0;display:grid;gap:.38rem;align-content:center;text-align:start;border:1px solid var(--wr-line);border-radius:7px;color:var(--wr-ink);background:white;margin:0;padding:.45rem;font-size:.75rem;cursor:pointer}
+.wrp-pilot .wrp-cell[aria-pressed=true]{border:2px solid var(--wr-teal);padding:calc(.45rem - 1px);background:var(--wr-tint)}
+.wrp-pilot .wrp-cell-note{font-size:.69rem}
+.wrp-pilot .wrp-form{display:grid;gap:.65rem;scroll-margin:4rem}
+.wrp-pilot .wrp-fieldgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+.wrp-pilot .wrp-form textarea{box-sizing:border-box;width:100%;min-height:3rem;padding:.45rem .6rem;resize:vertical;border:1px solid #96afbb;border-radius:7px;color:var(--wr-ink);background:#fff;font:inherit}
+.wrp-pilot .wrp-form textarea:focus-visible{outline:3px solid #0d7592;outline-offset:2px}
+.wrp-pilot .wrp-check{display:flex;align-items:flex-start;gap:.55rem;font-weight:550;font-size:.88rem;color:var(--wr-ink)}
+.wrp-pilot .wrp-check input{width:1.1rem;height:1.1rem;flex:0 0 auto;margin:.12rem 0}
+.wrp-pilot .wrp-source-list{list-style:none;padding:0}
+.wrp-pilot .wrp-source-list li{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.45rem;padding:.45rem 0;border-bottom:1px solid var(--wr-line)}
+.wrp-pilot .wrp-source-list li:last-child{border-bottom:0}
+.wrp-pilot .wrp-source-list strong,.wrp-pilot .wrp-source-list small,.wrp-pilot .wrp-slice>*{display:block;overflow-wrap:anywhere}
+.wrp-pilot .wrp-slice{padding:.45rem 0;border-bottom:1px solid var(--wr-line);font-size:.84rem}
+.wrp-pilot .wrp-notice:empty{display:none}
+.wrp-pilot .wrp-notice{position:sticky;top:0;z-index:2;margin:.55rem 0;padding:.5rem .7rem;color:#244d56;background:var(--wr-tint);border-inline-start:3px solid var(--wr-teal);font-size:.87rem}
+.wrp-pilot .wrp-notice.wrp-error{background:#fff1e8;color:#6b361a;border-color:#ac642f}
+@container wr (max-width:700px){
+  .wrp-pilot .wrp-days{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .wrp-pilot .wrp-cell{padding:.35rem;font-size:.68rem}
+  .wrp-pilot .wrp-cell[aria-pressed=true]{padding:calc(.35rem - 1px)}
+  .wrp-pilot .wrp-cell-note{font-size:.66rem}
+  .wrp-pilot .wrp-members th,.wrp-pilot .wrp-members td{padding:.35rem .2rem}
+  .wrp-pilot .wrp-members th:first-child{width:44%}
+  .wrp-pilot .wrp-fieldgrid{grid-template-columns:1fr}
+}
+@media (forced-colors:active){.wrp-pilot .wrp-cell[aria-pressed=true]{outline:2px solid Highlight}}
