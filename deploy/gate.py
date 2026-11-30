@@ -345,7 +345,7 @@ h1 {{margin-top:0}}#error {{color:#9d2534;white-space:pre-wrap}}
 </script></body></html>'''
 
     @staticmethod
-    def public_bootstrap_page(auth: dict, destination='home') -> str:
+    def public_bootstrap_page(auth: dict, destination='home', *, work_rest_tester=False) -> str:
         """Atomically create a fresh guest workspace, never replace a saved one."""
         encoded = json.dumps(auth, separators=(',', ':')).replace(
             '<', '\\u003c').replace('>', '\\u003e').replace('&', '\\u0026')
@@ -427,6 +427,8 @@ h1 {{margin-top:0}}#error {{color:#9d2534;white-space:pre-wrap}}
             # The browser retains the fragment across the gate's redirect. Book IDs belong
             # to the old visit, so only restore the catalogue in the newly admitted visit.
             landing = r"/^#inventory(?:\/|$)/.test(location.hash) ? '&public_demo=1#inventory' : '&public_demo=1#home'"
+        elif destination == 'hr' and work_rest_tester:
+            landing = "'&public_demo=1&tester=work-rest#hr'"
         elif destination in ('hr','it','team','workspaces','admin','profile','calendar','inventory','fleet','builders','members','original-files','readiness'):
             landing = repr('&public_demo=1#' + destination)
         else:
@@ -491,8 +493,13 @@ a:focus-visible{outline:3px solid #182b40;outline-offset:3px}
                 {'error': 'Too many guest openings. Wait five minutes and try again.'},
                 status_code=429, headers={**HEADERS, 'Retry-After': '300', 'Vary': 'Accept'})
         if self.showcase is not None:
+            query = request.query_params
+            work_rest_tester = False
+            if query.getlist('area') == ['hr'] and query.getlist('tester') == ['work-rest']:
+                from .work_rest_tester_routes import enabled
+                work_rest_tester = enabled(self)
             response = HTMLResponse(self.public_bootstrap_page(self.showcase.admission(),
-                request.query_params.get('area')), headers=BOOT_HEADERS)
+                query.get('area'), work_rest_tester=work_rest_tester), headers=BOOT_HEADERS)
             response.set_cookie(PUBLIC_COOKIE, self.token('public-session', TTL), max_age=TTL,
                                 path='/', secure=True, httponly=True, samesite='strict')
             return response
@@ -669,6 +676,8 @@ a:focus-visible{outline:3px solid #182b40;outline-offset:3px}
             Route('/__demo/logout', self.logout, methods=['GET', 'POST']),
         ]
         if self.public_entry and self.showcase is not None:
+            from .work_rest_tester_routes import public_tester_routes
+            routes += public_tester_routes(self, PUBLIC_COOKIE)
             routes += [Route('/__demo/native/pt', self.showcase.portuguese),
                        Route('/__demo/native/pt/fleet', self.showcase.portuguese),
                        Route('/__demo/native/locale-pt.js', self.showcase.portuguese_locale),

@@ -95,6 +95,7 @@ def run() -> int:
     if missing:
         raise DemoError('Missing required hosted-demo setting(s): ' + ', '.join(missing))
     public_entry = public_entry_enabled(os.environ.get('DEMO_PUBLIC_ENTRY'))
+    work_rest_tester = public_entry and os.environ.get('RENDER_SERVICE_ID') == 'srv-daqas5k9v7es73cgjhp0'
     cfg = prepare(DATA, BASE / 'app', BASE / 'vendor/FICTIONAL_DEMO.ajproject', dict(os.environ))
     runtime = Path('/tmp/wavelink-gateway')
     runtime.mkdir(mode=0o700, exist_ok=True)
@@ -125,6 +126,7 @@ def run() -> int:
                         DEMO_GUEST_LOGIN=os.environ['DEMO_GUEST_LOGIN'],
                         DEMO_GUEST_PASSWORD=os.environ['DEMO_GUEST_PASSWORD'],
                         DEMO_GATE_PORT=str(GATE_PORT),
+                        WAVELINK_WORK_REST_TESTER='1' if work_rest_tester else '0',
                         DEMO_PUBLIC_ENTRY='YES' if public_entry else 'NO')
         gate = subprocess.Popen([sys.executable, '-m', 'deploy.gate'], cwd=BASE, env=gate_env)
         processes.append(gate)

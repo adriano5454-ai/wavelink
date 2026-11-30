@@ -1,0 +1,32 @@
+:root {color-scheme:light}
+body {margin:0;background:#f3f7f9;font:400 1rem/1.55 var(--wl-font,Inter,"Segoe UI",sans-serif);color:#112e43}
+.tester-shell {box-sizing:border-box;width:min(100%,86rem);margin:auto;padding:0 clamp(.75rem,3vw,2.4rem) 3rem}
+.tester-nav {display:flex;align-items:center;gap:.7rem 1.2rem;flex-wrap:wrap;min-height:4.3rem;margin-bottom:1rem;border-bottom:1px solid #cbdce3}
+.tester-brand {margin-inline-end:auto;color:#153b51;font-size:1.18rem;font-weight:750;letter-spacing:-.025em}
+.tester-brand span {font-size:.9rem;letter-spacing:0;color:#486575;font-weight:500}
+.tester-nav a {display:inline-flex;align-items:center;min-height:44px;color:#0b6169;font-weight:600}
+.tester-nav button,.tester-card button,.tester-card select {min-height:44px;padding:.48rem .85rem;border:1px solid #8ca6b1;background:white;color:#154952;border-radius:7px;font:inherit;line-height:1.35}
+.tester-nav button,.tester-card button {cursor:pointer;font-weight:650}
+.tester-card {padding:clamp(1rem,2vw,1.6rem);margin-bottom:1rem;border:1px solid #cbdce3;border-top:4px solid #0b666b;border-radius:14px;background:#fff}
+.tester-card h1 {font-size:clamp(1.45rem,3vw,2.1rem);line-height:1.15;margin:0 0 .5rem;color:#112e43;letter-spacing:-.025em}
+.tester-card p {margin:.42rem 0;max-width:72ch}
+.tester-card .tester-storage {font-size:.88rem;color:#486171}
+.tester-card [data-wrt-start],.tester-card form {margin-top:1rem}
+.tester-card label {font-size:.86rem;color:#365563;font-weight:680}
+.tester-actions {display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:.24rem}
+.tester-actions select {width:min(100%,23rem);min-width:0}
+.tester-card .tester-primary {border-color:#075c62;background:#075c62;color:white}
+.tester-card button:disabled {cursor:default;opacity:.55}
+.tester-card .tester-actor {margin-top:.8rem;font-weight:650}
+.tester-card [data-wrt-status]:empty {display:none}
+.tester-card [data-wrt-status] {color:#793e21;background:#fff2e6;padding:.4rem .65rem}
+.tester-shell [hidden] {display:none!important}
+.tester-shell :is(select,button,a):focus-visible {outline:3px solid #127894;outline-offset:3px}
+@media(max-width:510px) {
+  .tester-nav {gap:.35rem .7rem}
+  .tester-nav a,.tester-nav button {font-size:.86rem}
+  .tester-actions select {flex-basis:100%}
+}
+@media print {.tester-nav,.tester-card form,.tester-card [data-wrt-start]{display:none}}
+/* The tester heading and fictional role indicator replace the local pilot header. */
+.tester-shell [data-wrt-workspace] .wr-shell > .wr-head {display:none}

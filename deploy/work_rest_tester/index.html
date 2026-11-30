@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="wavelink-visit-expires" content="0">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="same-origin">
+  <title>Work &amp; Rest simulation · WaveLink Demo</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="work_rest.css">
+  <link rel="stylesheet" href="pilot.css">
+  <link rel="stylesheet" href="host.css">
+  <script src="data.js" defer></script>
+  <script src="policy.js" defer></script>
+  <script src="tester_store.js" defer></script>
+  <script src="pilot_pdf.js" defer></script>
+  <script src="pilot.js" defer></script>
+  <script src="host.js" defer></script>
+</head>
+<body>
+  <div class="tester-shell">
+    <header class="tester-nav">
+      <span class="tester-brand" lang="en">WaveLink <span>Demo</span></span>
+      <a data-wrt-back href="/__demo/public?area=hr&amp;tester=work-rest">Back to HR</a>
+      <button data-wrt-language type="button" lang="pt-BR">Português (Brasil)</button>
+    </header>
+    <main>
+      <section class="tester-card" aria-labelledby="tester-title">
+        <h1 id="tester-title" tabindex="-1">Work &amp; Rest simulation</h1>
+        <p data-wrt-description>Try the crew and reviewer roles on DEMO Meridian using fictional records. Changes stay in this browser tab.</p>
+        <p class="tester-storage" data-wrt-storage></p>
+        <button class="tester-primary" type="button" data-wrt-start hidden>Start simulation</button>
+        <form data-wrt-controls hidden>
+          <label for="tester-role" data-wrt-role-label>Fictional role</label>
+          <div class="tester-actions">
+            <select id="tester-role" data-wrt-role required></select>
+            <button type="submit" data-wrt-switch class="tester-primary">Use this role</button>
+            <button type="button" data-wrt-reset>Reset simulation</button>
+          </div>
+        </form>
+        <p data-wrt-actor class="tester-actor" hidden></p>
+        <p data-wrt-status role="status" aria-live="polite"></p>
+      </section>
+      <div data-wrt-workspace></div>
+      <noscript><p>JavaScript is required for this simulation. Esta simulação requer JavaScript.</p></noscript>
+    </main>
+  </div>
+</body>
+</html>
