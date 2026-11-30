@@ -169,9 +169,13 @@ class NativeShowcase:
             result = await self.moods(req, visit)
         elif path=='/api/info' and method in ('GET','HEAD'):
             from app import __version__
+            from .work_rest_tester_routes import enabled as work_rest_enabled
+            capabilities = {'fleet': True}
+            if work_rest_enabled(self.gate):
+                capabilities['work_rest_tester'] = True
             result = reply(dict(name='Wavelink', project_name='Maré Alta Surveys', hub_id=self.hub_id,
                                 version=__version__, login_mode='accounts', defaults={}, template_id=None,
-                                template_revision=None, capabilities={'fleet':True}, lan_addresses=[],
+                                template_revision=None, capabilities=capabilities, lan_addresses=[],
                                 phone_url=self.gate.origin+'/', port=443, https=True, deployment_mode='public_showcase',
                                 workspace_brand={'id':'public-demo','name':'Maré Alta Surveys · Demo'}))
         elif not (method in ('GET','HEAD') or (method=='POST' and path in (

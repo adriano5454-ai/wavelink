@@ -107,6 +107,7 @@
     get('description').textContent=t('description');
     get('storage').textContent=storageLabel();
     back.textContent=t('back');
+    back.href=hrDestination();
     languageButton.lang=language==='en'?'pt-BR':'en';
     languageButton.textContent=language==='en'?'Português (Brasil)':'English';
     start.textContent=t('start');start.hidden=!visit || started;
@@ -154,13 +155,12 @@
       if(generation===version){end();status='failed';render();}
     }
   }
-  function priorHR() {
-    try{
-      const ref=new URL(document.referrer);
-      return history.length>1 && ref.origin===location.origin && ['/', '/__demo/native/pt'].includes(ref.pathname) &&
-        ref.searchParams.get('public_demo')==='1' && ref.searchParams.get('tester')==='work-rest' &&
-        ref.searchParams.get('browser_workspace')===visitId;
-    }catch{return false;}
+  function hrDestination() {
+    const nativeVisit=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+    if(expired() || url.searchParams.getAll('visit').length!==1 || !nativeVisit.test(visitId))return '/__demo/public?area=hr';
+    // The native shell consumes visit_language before restoring its saved language preference.
+    const params=new URLSearchParams({browser_workspace:visitId,public_demo:'1',visit_language:language});
+    return (language==='pt-BR'?'/__demo/native/pt':'/')+'?'+params+'#hr/work-rest';
   }
   start.onclick=()=>{if(!allowed() || !visit)return;started=true;render();select.focus();};
   select.onchange=()=>{switchRole.disabled=opening || !select.value || select.value===actor;};
@@ -177,17 +177,26 @@
   };
   back.addEventListener('click',event=>{
     if(actor && !confirm(t('leave'))){event.preventDefault();return;}
-    const native=visit && priorHR();end();
-    if(native){event.preventDefault();history.back();}
+    back.href=hrDestination();
+    end();
   });
   // Never remove restorable tab data on pagehide: reload also fires this event.
   window.addEventListener('pagehide',()=>{++generation;clearTimeout(timer);controller?.destroy();controller=null;});
   function initialize(resume) {
     if(!create(resume))return;
     const saved=visit.restoredPersona();
+    const startRequested=url.searchParams.getAll('start').length===1 && url.searchParams.get('start')==='1';
+    if(startRequested){
+      url.searchParams.delete('start');
+      history.replaceState(history.state,'',url.pathname+url.search);
+    }
     if(saved && people.some(person=>person.id===saved)){started=true;void useRole(saved,true);}
-    else clearDraft();
+    else {
+      clearDraft();
+      started=startRequested && navigationType()==='navigate';
+    }
     render();
+    if(started && !actor)select.focus();
     clearTimeout(timer);timer=setTimeout(allowed,Math.max(0,expiry*1000-Date.now()));
   }
   window.addEventListener('pageshow',event=>{

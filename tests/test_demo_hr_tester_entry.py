@@ -23,7 +23,7 @@ def fictional_gate():
 
 
 @pytest.mark.parametrize(("query", "landing"), [
-    ("area=hr&tester=work-rest", "&public_demo=1&tester=work-rest#hr"),
+    ("area=hr&tester=work-rest", "&public_demo=1&tester=work-rest#hr/work-rest"),
     ("area=hr", "&public_demo=1#hr"),
     ("area=hr&tester=other", "&public_demo=1#hr"),
     ("area=hr&tester=work-rest&tester=other", "&public_demo=1#hr"),

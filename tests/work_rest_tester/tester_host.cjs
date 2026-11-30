@@ -23,8 +23,9 @@ const server=http.createServer((req,res)=>{
       'Cache-Control':'no-store','Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"});
     res.end(req.method==='HEAD'?'':file==='index.html'?source[file].replace(marker,marker.replace('"0"','"'+expiry+'"')):source[file]);return;
   }
-  if(u.pathname==='/'||u.pathname==='/__demo/public'){
-    const params=new URLSearchParams({lang:'en',visit:u.searchParams.get('browser_workspace')||randomUUID()});
+  if(['/', '/__demo/native/pt','/__demo/public'].includes(u.pathname)){
+    const params=new URLSearchParams({lang:u.pathname==='/__demo/native/pt'?'pt-BR':'en',visit:u.searchParams.get('browser_workspace')||randomUUID()});
+    params.set('start','1');
     res.writeHead(200,{'Content-Type':'text/html','Referrer-Policy':'same-origin'});
     res.end('<a id="launch" href="'+base+'?'+params+'">Enter</a>');return;
   }
@@ -36,6 +37,13 @@ const listen=()=>new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const origin='http://127.0.0.1:'+server.address().port;
   const browser=await chromium.launch({headless:true,executablePath:process.env.WAVELINK_TEST_CHROMIUM});
   try{
+    function assertReturn(href,lang,visit){
+      const u=new URL(href);
+      assert.equal(u.origin,origin);
+      assert.equal(u.pathname,lang==='pt-BR'?'/__demo/native/pt':'/');
+      assert.equal(u.hash,'#hr/work-rest');
+      assert.deepEqual([...u.searchParams].sort(),[['browser_workspace',visit],['public_demo','1'],['visit_language',lang]]);
+    }
     for(const [lang,width] of [['en',1280],['pt-BR',390]]){
       const ctx=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'});
       const page=await ctx.newPage(), external=[],errors=[];
@@ -107,11 +115,28 @@ const listen=()=>new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
       await pilot('revision','0').waitFor();assert.equal(await pilot('form').count(),0);
       await pilot('add').click();await pilot('note').fill('Discard this draft on leaving');
       onceDialog(false);await h('back').click();assert.equal(await pilot('note').inputValue(),'Discard this draft on leaving');assert.equal(new URL(page.url()).pathname,base);
-      onceDialog(true);await h('back').click();assert.equal(new URL(page.url()).pathname,'/__demo/public');
+      const admissionCount=seen.filter(([,p])=>p==='/__demo/public').length;
+      assertReturn(await h('back').evaluate(link=>link.href),lang,id);
+      onceDialog(true);await h('back').click();assertReturn(page.url(),lang,id);
+      assert.equal(seen.filter(([,p])=>p==='/__demo/public').length,admissionCount);
       assert.equal(await page.evaluate(()=>sessionStorage.getItem('wavelink.work-rest-tester.draft.v1')),null);
-      const native=origin+'/?public_demo=1&browser_workspace='+id+'&tester=work-rest#hr';
-      await page.goto(native);await page.locator('#launch').click();await h('start').waitFor();await h('back').click();
-      assert.equal(page.url(),native);
+      // Both the normal HR pane and existing tester-marked entry lead back to the same native visit.
+      for(const legacy of [false,true]){
+        const native=origin+(lang==='pt-BR'?'/__demo/native/pt':'/')+'?public_demo=1&browser_workspace='+id+(legacy?'&tester=work-rest#hr':'#hr/work-rest');
+        await page.goto(native);await page.locator('#launch').click();await h('role').waitFor();
+        assert.equal(await h('start').isVisible(),false);assert.equal(await h('role').inputValue(),'');assert.equal(await h('switch').isDisabled(),true);
+        assert.equal(await pilot('member').count(),0);assert.equal(new URL(page.url()).searchParams.has('start'),false);
+        await h('language').click();
+        const switched=lang==='en'?'pt-BR':'en';
+        assertReturn(await h('back').evaluate(link=>link.href),switched,id);
+        await h('back').click();assertReturn(page.url(),switched,id);
+      }
+      assert.equal(seen.filter(([,p])=>p==='/__demo/public').length,admissionCount);
+      await page.goto(entry+'&start=1');await h('role').waitFor();
+      await page.reload();await h('start').waitFor();
+      for(const malformed of ['&start=1&start=1','&start=0']){
+        await page.goto(entry+malformed);await h('start').waitFor();assert.equal(await h('role').isVisible(),false);
+      }
       assert.deepEqual(external,[]);assert.deepEqual(errors,[]);
       await ctx.close();console.log('PASS',lang,width,'opt-in, scoped fiction, overnight entry, draft protection, approval, PDF, language, same-tab reload, cloned-tab isolation, reset, HR links.');
     }
@@ -128,6 +153,12 @@ const listen=()=>new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
     assert.equal(await expiredPage.locator('[data-wrt-start]').isVisible(),false);
     assert.equal(await expiredPage.locator('[data-wrp-member]').count(),0);
     assert.equal(await expiredPage.evaluate(()=>sessionStorage.length),0);
+    await expiredPage.locator('[data-wrt-back]').click();
+    assert.equal(expiredPage.url(),origin+'/__demo/public?area=hr');
+    for(const query of ['?visit=bad','?visit='+id+'&visit='+randomUUID(),'?visit=00000000-0000-0000-0000-000000000000']){
+      await expiredPage.goto(origin+base+query);await expiredPage.locator('[data-wrt-back]').click();
+      assert.equal(expiredPage.url(),origin+'/__demo/public?area=hr');
+    }
     await ctx.close();
     const limited=await browser.newContext();await limited.addInitScript(()=>{Object.defineProperty(window,'sessionStorage',{get(){throw new Error('disabled in fixture');}});});
     const memory=await limited.newPage();await memory.goto(origin+base+'?lang=pt-BR&visit='+randomUUID());
@@ -135,7 +166,7 @@ const listen=()=>new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
     await memory.locator('[data-wrt-start]').click();await memory.locator('[data-wrt-role]').selectOption('nila-arden');await memory.locator('[data-wrt-switch]').click();
     await memory.locator('[data-wrp-member]').waitFor();await memory.reload();await memory.locator('[data-wrt-start]').waitFor();
     await limited.close();assert(seen.every(([method])=>method==='GET'||method==='HEAD'));
-    assert(seen.every(([,p])=>p==='/'||p==='/__demo/public'||p.startsWith(base)||p==='/favicon.ico'));
+    assert(seen.every(([,p])=>p==='/'||p==='/__demo/native/pt'||p==='/__demo/public'||p.startsWith(base)||p==='/favicon.ico'));
     // Simulate the browser losing the result of a local command, once before and once after the actual adapter applies it.
     for(const committed of [false,true]){
       const isolated=await browser.newContext(),p=await isolated.newPage();

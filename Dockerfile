@@ -172,6 +172,7 @@ RUN python deploy/apply_visit_report_language.py /opt/wavelink/app
 RUN python deploy/apply_demo_startup_recovery.py /opt/wavelink/app
 RUN python deploy/apply_demo_verification.py /opt/wavelink/app
 RUN python deploy/apply_demo_work_rest_tester_entry.py /opt/wavelink/app
+RUN python deploy/apply_demo_work_rest_hr_tab.py /opt/wavelink/app
 COPY DEPLOYMENT_FILES.json ./DEPLOYMENT_FILES.json
 RUN python deploy/verify_runtime.py /opt/wavelink/app /opt/wavelink/DEPLOYMENT_FILES.json
 # Runtime starts with mount ownership setup and immediately drops to UID 10001.

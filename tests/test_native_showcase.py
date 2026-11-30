@@ -47,6 +47,24 @@ def test_native_company_routes(company):
     assert c.post('/api/me/language',headers=h,json={'language':'pt-BR'}).status_code==403
 
 
+@pytest.mark.parametrize(("switch", "mode", "visible"), [
+    ("1", "DEMO", True), ("0", "DEMO", False), ("1", "COMPANY", False),
+])
+def test_work_rest_capability_in_guest_info(company, monkeypatch, switch, mode, visible):
+    showcase, client = company
+    monkeypatch.setenv("WAVELINK_WORK_REST_TESTER", switch)
+    monkeypatch.setenv("WAVELINK_DEPLOYMENT_MODE", mode)
+    assert client.get("/api/info").status_code == 401
+    response = client.get("/api/info", headers=headers(showcase))
+    assert response.status_code == 200
+    capabilities = response.json()["capabilities"]
+    assert capabilities["fleet"] is True
+    if visible:
+        assert capabilities["work_rest_tester"] is True
+    else:
+        assert "work_rest_tester" not in capabilities
+
+
 def test_public_original_workspace_folders(company):
     from hashlib import sha256
     s, client = company

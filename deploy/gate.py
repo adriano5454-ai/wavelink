@@ -428,7 +428,7 @@ h1 {{margin-top:0}}#error {{color:#9d2534;white-space:pre-wrap}}
             # to the old visit, so only restore the catalogue in the newly admitted visit.
             landing = r"/^#inventory(?:\/|$)/.test(location.hash) ? '&public_demo=1#inventory' : '&public_demo=1#home'"
         elif destination == 'hr' and work_rest_tester:
-            landing = "'&public_demo=1&tester=work-rest#hr'"
+            landing = "'&public_demo=1&tester=work-rest#hr/work-rest'"
         elif destination in ('hr','it','team','workspaces','admin','profile','calendar','inventory','fleet','builders','members','original-files','readiness'):
             landing = repr('&public_demo=1#' + destination)
         else:
