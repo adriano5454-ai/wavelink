@@ -1,0 +1,35 @@
+.wrs {min-width:0}
+.wrs [data-wrs-root] {margin:1rem 0 1.5rem}
+.wrs h3,.wrs h4 {margin:.9rem 0 .45rem}
+.wrs .wrs-note {margin:.3rem 0 .8rem}
+.wrs-filters,.wrs-detail-head {display:flex;align-items:end;gap:.8rem;flex-wrap:wrap}
+.wrs-filters label {display:grid;gap:.25rem;min-width:0;font-weight:600}
+.wrs-filters select {max-width:100%;min-height:2.6rem}
+.wrs-summary,.wrs-days {width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.wrs-summary th,.wrs-summary td,.wrs-days th,.wrs-days td {padding:.55rem .45rem;text-align:start;border-bottom:1px solid #b9c8d0}
+.wrs-summary thead,.wrs-days thead {color:#153e53;background:#edf4f7}
+.wrs-summary .wrs-active {background:#e9f4f3;color:#123d44}
+.wrs-person {border:0;background:transparent;color:#0d586c;padding:.35rem 0;text-decoration:underline;font:inherit;font-weight:650;text-align:left;cursor:pointer}
+.wrs-detail {margin-top:1.5rem}
+.wrs-detail-head {align-items:center;justify-content:space-between}
+.wrs-detail-head button {margin:0}
+.wrs-disclosure {margin:.8rem 0;padding:.65rem 0;border-bottom:1px solid #b9c8d0}
+.wrs-disclosure summary {cursor:pointer;font-weight:650}
+.wrs-times {display:grid;gap:.25rem;margin:.6rem 0}
+.wrs-disclosure li {margin:.45rem 0}
+.wrs-empty {padding:1rem 0}
+@media(max-width:640px) {
+  .wrs-filters label {flex:1 1 9.5rem}
+  .wrs-summary,.wrs-summary tbody {display:block}
+  .wrs-summary thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .wrs-summary tr {display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #b9c8d0;padding:.5rem 0}
+  .wrs-summary tbody th {grid-column:1/-1}
+  .wrs-summary tbody th,.wrs-summary td {padding:.15rem .4rem;border:0}
+  .wrs-summary td::before {content:attr(data-label) " ";font-size:.85em;display:block}
+  .wrs-days {font-size:.86rem}
+  .wrs-days th,.wrs-days td {padding:.45rem .15rem;overflow-wrap:anywhere}
+}
+@media(max-width:450px) {
+  .wrs-filters {display:grid;grid-template-columns:minmax(0,1fr)}
+  .wrs-filters select {width:100%}
+}

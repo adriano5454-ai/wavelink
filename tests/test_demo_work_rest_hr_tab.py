@@ -7,6 +7,7 @@ import subprocess
 import unittest
 
 from deploy.apply_demo_work_rest_hr_tab import hr_tab, PARENT
+from deploy.apply_demo_work_rest_readonly import hr_workspace
 
 
 HERE = Path(__file__).resolve().parents[1]
@@ -33,12 +34,13 @@ function shell({locale='en', path='/', marker='', cap=true, native=true, current
   const q=new URLSearchParams({public_demo:publicMode,browser_workspace:urlId});
   if(marker)q.set('tester',marker);
   const ctx=vm.createContext({window:{WavelinkNativeDemo:{active:()=>native},WavelinkI18n:{locale}},
-    state:{info:{capabilities:{work_rest_tester:cap}}}, location:{pathname:path,search:'?'+q+extra,hash:direct?'#hr/work-rest':'#hr'},
+    Promise, state:{info:{capabilities:{work_rest_tester:cap}}}, location:{pathname:path,search:'?'+q+extra,hash:direct?'#hr/work-rest':'#hr'},
     browserWorkspace:{id:()=>current},URLSearchParams, wtext:lang,
     document:{createElement:html},el:key=>nodes[key],reads:0,draws:0,
     host:nodes['hr-workspace'],view:'calendar',query:'retained filter',page:3,lastHash:direct?'':'#hr',
     directory:direct?null:{},overview:direct?null:{},reading:false,renderOverview(){ctx.draws++;}});
   vm.runInContext(source,ctx);
+  vm.runInContext("loadWorkRestSample=()=>new Promise(()=>{});", ctx);
   return {ctx,nodes,run:expr=>vm.runInContext(expr,ctx)};
 }
 for (const [locale,path] of [['en','/'],['pt-BR','/__demo/native/pt']]) {
@@ -53,7 +55,9 @@ for (const [locale,path] of [['en','/'],['pt-BR','/__demo/native/pt']]) {
   assert.equal('hrWorkRestPanel' in section.dataset,true);
   assert.equal(section.attrs['aria-labelledby'],section.children[0].id);
   const [anchor]=section.children.filter(n=>n.tag==='a');
-  assert.equal(anchor.textContent,locale==='en'?'Start simulation':'Iniciar simulação');
+  assert.equal(anchor.className,'btn secondary');
+  assert.equal(anchor.textContent,locale==='en'?'Practice with a separate copy in this tab':'Praticar com uma cópia separada nesta aba');
+  assert.ok(section.children.find(n=>'wrsRoot' in n.dataset));
   const url=new URL(anchor.href,'https://demo.example');
   assert.equal(url.pathname,'/__demo/work-rest-test/');
   assert.deepEqual(Array.from(url.searchParams.keys()),['lang','visit','start']);
@@ -80,7 +84,7 @@ for(const bad of [{cap:false},{cap:1},{cap:'true'},{native:false},{path:'/compan
 const missing=shell();delete missing.ctx.state;assert.equal(missing.run('workRestDestination()'),'');
 """
         subprocess.run([os.environ.get("WAVELINK_TEST_NODE", "node"), "-e", script],
-                       input=HELPER.read_bytes(), check=True)
+                       input=hr_workspace(HELPER.read_text(encoding="utf-8")).encode(), check=True)
 
     def test_materialization_against_shipped_hr(self):
         baseline = os.environ.get("WAVELINK_HR_TAB_BASELINE")

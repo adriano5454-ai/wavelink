@@ -123,6 +123,13 @@
     return {section, paragraph, warning, finish};
   }
   const labels = {
+    sampleMark: ['PUBLIC DEMO · FICTIONAL SAMPLE · UNOFFICIAL RECORD', 'DEMO PÚBLICA · AMOSTRA FICTÍCIA · REGISTRO NÃO OFICIAL'],
+    sampleRecord: ['Fictional record', 'Registro fictício'],
+    sampleStatus: ['Recording status', 'Situação do registro'],
+    previousRotation: ['Previous rotation log', 'Registro da rotação anterior'],
+    sampleStates: [{recorded:'Recorded', incomplete:'Incomplete', unrecorded:'Unrecorded'}, {recorded:'Registrado', incomplete:'Incompleto', unrecorded:'Sem registro'}],
+    sampleNote: ['This read-only example carries no official signature or endorsement.', 'Esta amostra de leitura não contém assinatura nem endosso oficial.'],
+    samplePolicy: ['For human review. A rolling window may include earlier days and days outside the assignment. Gaps remain unknown. This example does not certify compliance.', 'Para análise humana. Uma janela móvel pode incluir dias anteriores e dias fora da escala. Lacunas permanecem desconhecidas. Este exemplo não certifica conformidade.'],
     saved: ['Simulated record', 'Registro simulado'], state: ['Status', 'Situação'], revision: ['Revision', 'Revisão'],
     draft: ['Draft', 'Rascunho'], submitted: ['Submitted', 'Enviado'], approved: ['Approved', 'Aprovado'], returned: ['Returned', 'Devolvido'],
     planned: ['Planned week', 'Semana planejada'], planDay: ['Planned', 'Planejado'], actualDay: ['Recorded', 'Registrado'],
@@ -218,7 +225,7 @@
       (!row.vesselId || row.vesselId === workspace.vessel.id) && (!row.weekStart || row.weekStart === workspace.weekStart);
   }
 
-  function build(options) {
+  function render(options, sample) {
     const {workspace, vessel, weekStart, personId, language, revision} = options || {};
     const pt = language === 'pt-BR';
     const t = key => labels[key][Number(pt)];
@@ -226,9 +233,13 @@
     const days = workspace?.days;
     const startMs = typeof weekStart === 'string' ? Date.parse(weekStart + 'T00:00:00Z') : NaN;
     const actor = workspace?.actor;
-    if (!person || workspace.source?.kind !== 'tester-simulation' || !actor?.id ||
-        !(actor.role === 'party-chief' || (actor.role === 'crew' && actor.id === personId)) ||
-        !['draft','submitted','returned','approved'].includes(person.workflow?.status) || person.workflow.version !== revision ||
+    const sourceAllowed = sample
+      ? workspace?.source?.kind === 'fictional-sample' && actor == null &&
+        workspace.people.filter(row => row.id === personId).length === 1 && new Date(startMs).getUTCDay() === 1
+      : workspace?.source?.kind === 'tester-simulation' && actor?.id &&
+        (actor.role === 'party-chief' || (actor.role === 'crew' && actor.id === personId));
+    if (!person || !sourceAllowed ||
+        !(sample ? ['recorded','incomplete','unrecorded'] : ['draft','submitted','returned','approved']).includes(person.workflow?.status) || person.workflow.version !== revision ||
         !Number.isSafeInteger(revision) || person.revision !== revision || !workspace.vessel || workspace.vessel.id !== ids(vessel) || workspace.weekStart !== weekStart ||
         workspace.zone !== 'UTC' || !Array.isArray(days) || days.length !== 7 || !Number.isFinite(startMs) ||
         days.some((date, index) => date !== new Date(startMs + index * dayMs).toISOString().slice(0,10)) ||
@@ -246,7 +257,7 @@
     }
     const scopeText = [t('vessel') + ' · ' + workspace.vessel.name, t('person') + ' · ' + person.name,
                        t('week') + ' · ' + dateLabel(days[0], pt) + ' – ' + dateLabel(days[6], pt), t('zone') + ' · UTC', t('revision') + ' ' + person.revision].join('   |   ');
-    const doc = documentWriter(t('title'), scopeText, t('simulation'), t('page'));
+    const doc = documentWriter(t('title'), scopeText, t(sample ? 'sampleMark' : 'simulation'), t('page'));
     const totalsText = ({workMinutes,restMinutes,unknownMinutes}) => {
       const noActual = !workMinutes && !restMinutes && unknownMinutes > 0;
       return [t('work') + ' ' + (noActual ? '—' : duration(workMinutes)), t('rest') + ' ' + (noActual ? '—' : duration(restMinutes)),
@@ -264,8 +275,8 @@
         planTotals[{work:'workMinutes',rest:'restMinutes',unknown:'unknownMinutes'}[part.kind]] += (part.finish-part.begin)/60000;
       }
     }
-    doc.section(t('saved'));
-    doc.paragraph(t('state') + ' · ' + t(person.workflow.status) + '   |   ' + t('revision') + ' · ' + person.revision, {bold:true, size:12});
+    doc.section(t(sample ? 'sampleRecord' : 'saved'));
+    doc.paragraph(t(sample ? 'sampleStatus' : 'state') + ' · ' + (sample ? t('sampleStates')[person.workflow.status] : t(person.workflow.status)) + '   |   ' + t('revision') + ' · ' + person.revision, {bold:true, size:12});
     doc.section(t('planned'));
     doc.paragraph([t('work') + ' ' + (planTotals.workMinutes ? duration(planTotals.workMinutes) : '—'),
                    t('rest') + ' ' + (planTotals.restMinutes ? duration(planTotals.restMinutes) : '—'),
@@ -277,10 +288,20 @@
     doc.paragraph(t('actualNote'));
     doc.section(t('daily'));
     const segments = project(result);
+    const verified = {workMinutes:0, restMinutes:0, unknownMinutes:0, offRosterMinutes:0};
+    function verifySampleDay(saved, totals, offRoster) {
+      if (!sample) return;
+      for (const key of Object.keys(verified)) {
+        const minutes = key === 'offRosterMinutes' ? offRoster : totals?.[key] ?? 0;
+        if (saved[key] !== minutes) throw new Error(t('refresh'));
+        verified[key] += minutes;
+      }
+    }
     for (const [index, day] of days.entries()) {
       const from = startMs + index * dayMs, end = from + dayMs;
       const savedDay = onboard.days[index];
       if (savedDay.status === 'outside-assignment') {
+        verifySampleDay(savedDay, null, 1440);
         doc.paragraph(dateLabel(day,pt) + '   |   ' + t('outside'), {bold:true,color:navy});
         continue;
       }
@@ -292,6 +313,8 @@
       }
       if (Object.keys(totals).some(key => totals[key] !== savedDay[key])) throw new Error(t('refresh'));
       doc.paragraph(dateLabel(day,pt) + '   |   ' + totalsText(savedDay), {bold:true, color:navy, keep:14, gap:1});
+      verifySampleDay(savedDay, totals, 0);
+      if (sample && savedDay.previousRotation) doc.paragraph(t('previousRotation'), {indent:12, size:9, gap:1});
       const scheduled = clippedParts(planSegments,from,end).filter(s => s.kind !== 'unknown');
       doc.paragraph(t('planDay') + ' · ' + (scheduled.length ? scheduled.map(s =>
         clockAt(s.begin,end) + '–' + clockAt(s.finish,end) + ' ' + t(s.kind)).join(' / ') : t('noPlan')), {indent:12,size:9,gap:1});
@@ -302,6 +325,7 @@
         doc.paragraph(line, {indent:12, size:9, gap:0});
       }
     }
+    if (sample && Object.keys(verified).some(key => verified[key] !== onboard[key])) throw new Error(t('refresh'));
     doc.section(t('events'));
     const events = records.filter(e => ['drill','callout'].includes(e.kind) && Date.parse(e.start) < endMs && Date.parse(e.end) > startMs)
       .sort((a,b) => Date.parse(a.start) - Date.parse(b.start));
@@ -316,7 +340,7 @@
                   duration(profile.weeklyRestMinutes) + ' ' + t('range7') + '.');
     doc.paragraph(t('splitA') + ' ' + profile.maxRestPeriods + ' ' + t('splitB') + ' ' + duration(profile.minimumContinuousRestMinutes) +
                   '. ' + t('between') + ' · ' + duration(profile.maximumIntervalMinutes) + '.');
-    doc.paragraph(t('policyNote'));
+    doc.paragraph(t(sample ? 'samplePolicy' : 'policyNote'));
     for (const flag of result.warnings) {
       const bounds = instantLabel(flag.start, pt) + ' – ' + instantLabel(flag.end, pt) + ' UTC';
       const metrics = [];
@@ -332,6 +356,14 @@
       doc.warning(t(flag.status) + ' · ' + t(flag.code), [bounds, ...metrics].join(' · '));
     }
     if (!result.warnings.length) doc.paragraph(t('noWarnings'));
+    const safe = value => String(value).replace(/[^a-zA-Z0-9_-]+/g, '-').slice(0,80);
+    function finish(kind) {
+      return {filename:'wavelink-work-rest-' + kind + '-' + safe(ids(vessel)) + '-' + safe(personId) + '-' + weekStart + '-r' + revision + '.pdf', bytes:doc.finish()};
+    }
+    if (sample) {
+      doc.paragraph(t('sampleNote'));
+      return finish('sample');
+    }
     doc.section(t('history'));
     const actions = {add:'add',correct:'correct',submit:'submit',approve:'approve',return:'return',reopen:'reopen'};
     const changes = (person.history || []).filter(h => eligible(h, workspace, person));
@@ -385,12 +417,13 @@
     const reviews = (person.reviews || []).filter(scopedReview).slice().sort((a,b) => Date.parse(a.at) - Date.parse(b.at));
     for (const review of reviews) doc.paragraph(reviewText(review));
     if (!reviews.length) doc.paragraph(t('noReviews'));
-    const safe = value => String(value).replace(/[^a-zA-Z0-9_-]+/g, '-').slice(0,80);
-    return {filename:'wavelink-work-rest-simulation-' + safe(ids(vessel)) + '-' + safe(personId) + '-' + weekStart + '-r' + revision + '.pdf', bytes:doc.finish()};
+    return finish('simulation');
   }
 
-  function download(options) {
-    const file = build(options);
+  const build = options => render(options, false);
+  const buildSample = options => render(options, true);
+
+  function saveFile(file) {
     const url = root.URL.createObjectURL(new Blob([file.bytes], {type:'application/pdf'}));
     const anchor = root.document.createElement('a');
     try {
@@ -404,5 +437,7 @@
     }
     return file.filename;
   }
-  return Object.freeze({build, download});
+  const download = options => saveFile(build(options));
+  const downloadSample = options => saveFile(buildSample(options));
+  return Object.freeze({build, download, buildSample, downloadSample});
 });

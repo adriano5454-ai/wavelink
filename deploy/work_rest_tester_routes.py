@@ -25,6 +25,9 @@ ASSETS = {
     "pilot_pdf.js": "application/javascript",
     "pilot.js": "application/javascript",
     "host.js": "application/javascript",
+    "sample_data.js": "application/javascript",
+    "sample.js": "application/javascript",
+    "sample.css": "text/css",
 }
 EXPIRY_MARKER = b'<meta name="wavelink-visit-expires" content="0">'
 PAGE_HEADERS = {
