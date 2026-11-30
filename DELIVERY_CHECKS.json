@@ -1,11 +1,11 @@
 {
   "release": "UI162",
   "version": "1.34.61",
-  "status": "local_demo_integrated_cold_cache_candidate",
+  "status": "local_demo_staffing_note_language",
   "target_branch": "release/demo",
-  "base_commit": "a97d615be39551b57c2336be483f6c9b7783cca5",
-  "parent_runtime_manifest_sha256": "42b580fd769c944161b56ce85c259d6ee258434f54ee1183adc4e486b065169f",
-  "runtime_manifest_sha256": "a3d88f1beed912538c9227fffd3026829107c1f0d822cd377d16e6acec7e20a7",
+  "base_commit": "7486c82c42bd4b60ec8e8b0e28c7167ac91cd586",
+  "parent_runtime_manifest_sha256": "a3d88f1beed912538c9227fffd3026829107c1f0d822cd377d16e6acec7e20a7",
+  "runtime_manifest_sha256": "636edf308b58296e13ce489ca6956cf8c2b902e4a14d94d25b8c0c9820f09f30",
   "verified_runtime_resources": 2844,
   "verification": {
     "runtime": "deploy/materialize_runtime.py",
@@ -662,5 +662,5 @@
     "legacy_entry": "/__demo/public?area=hr&tester=work-rest",
     "section": "#hr/work-rest"
   },
-  "verification_scope": "Limit background offline shell preparation while preserving the completed prior Demo cache."
+  "verification_scope": "Render the original staffing coverage explanation in the selected HR screen language."
 }
