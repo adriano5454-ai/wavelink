@@ -33,3 +33,83 @@
   .wrs-filters {display:grid;grid-template-columns:minmax(0,1fr)}
   .wrs-filters select {width:100%}
 }
+
+/* Native HR uses wlVisual124 for shared table cells. Limit these mobile
+   overrides to the read-only sample's crew summary; keep the table markup. */
+@media (max-width: 640px) {
+  #hr-workspace [data-wrs-root] .wrs-summary tbody {
+    display: grid;
+    gap: .5rem;
+  }
+  #hr-workspace [data-wrs-root] .wrs-summary tbody tr {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: .125rem .35rem;
+    align-items: start;
+    padding: .375rem .625rem .625rem;
+    border: 1px solid #bfd0d6;
+    border-radius: .45rem;
+  }
+  #hr-workspace [data-wrs-root] .wrs-summary .wrs-active {
+    border-color: #076b70;
+    background: #ddf4ef;
+    box-shadow: inset 3px 0 #076b70;
+  }
+  #hr-workspace [data-wrs-root] .wrs-summary tbody th {
+    grid-column: span 2;
+    align-self: center;
+    min-width: 0;
+  }
+  #hr-workspace [data-wrs-root] .wrs-summary tbody td:nth-child(2) {
+    grid-column: span 2;
+    align-self: center;
+    justify-self: end;
+  }
+  #hr-workspace [data-wrs-root] .wrs-summary tbody td {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  #hr-workspace [data-wrs-root] .wrs-summary tbody td:nth-child(n+3) {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    justify-content: space-between;
+    font-variant-numeric: tabular-nums;
+  }
+  #hr-workspace [data-wrs-root] .wrs-summary td::before {
+    display: block;
+    color: #425b69;
+    font-size: .875rem;
+    line-height: 1.25rem;
+    font-weight: 400;
+  }
+
+  @layer wlVisual124 {
+    #app #hr-workspace [data-wrs-root] .wrs-summary tbody :is(th, td) {
+      padding: 0 !important;
+      border: 0 !important;
+      background: transparent !important;
+      text-align: start !important;
+      line-height: 1.25rem !important;
+    }
+    #app #hr-workspace [data-wrs-root] .wrs-summary tbody td:nth-child(2) {
+      text-align: end !important;
+    }
+    #app #hr-workspace [data-wrs-root] .wrs-person {
+      padding: 0 !important;
+      min-height: 2.75rem !important;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+      font-size: 1rem !important;
+      line-height: 1.5rem !important;
+    }
+  }
+}
+@media (max-width: 360px) {
+  #hr-workspace [data-wrs-root] .wrs-summary tbody tr {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #hr-workspace [data-wrs-root] .wrs-summary tbody :is(th, td:nth-child(2)) {
+    grid-column: span 1;
+  }
+}
