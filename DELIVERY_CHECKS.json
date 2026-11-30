@@ -1,11 +1,11 @@
 {
   "release": "UI162",
   "version": "1.34.61",
-  "status": "local_demo_integrated_audit_candidate",
+  "status": "local_demo_integrated_cold_cache_candidate",
   "target_branch": "release/demo",
-  "base_commit": "9bb3a4832225cf5f9037057dc099113bc801552e",
-  "parent_runtime_manifest_sha256": "a0070ae17a298cdc7bec01d107bdc886bd0afffe41e30a6e1ac12823e017c87e",
-  "runtime_manifest_sha256": "42b580fd769c944161b56ce85c259d6ee258434f54ee1183adc4e486b065169f",
+  "base_commit": "a97d615be39551b57c2336be483f6c9b7783cca5",
+  "parent_runtime_manifest_sha256": "42b580fd769c944161b56ce85c259d6ee258434f54ee1183adc4e486b065169f",
+  "runtime_manifest_sha256": "a3d88f1beed912538c9227fffd3026829107c1f0d822cd377d16e6acec7e20a7",
   "verified_runtime_resources": 2844,
   "verification": {
     "runtime": "deploy/materialize_runtime.py",
@@ -662,5 +662,5 @@
     "legacy_entry": "/__demo/public?area=hr&tester=work-rest",
     "section": "#hr/work-rest"
   },
-  "verification_scope": "Filter org positions by registered locations, apply scoped PDF branding and clarify HR and manifest report fields."
+  "verification_scope": "Limit background offline shell preparation while preserving the completed prior Demo cache."
 }
