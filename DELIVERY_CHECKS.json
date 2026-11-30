@@ -1,12 +1,12 @@
 {
   "release": "UI162",
   "version": "1.34.61",
-  "status": "local_demo_pt_pdf_viewer_candidate",
+  "status": "local_demo_roster_evidence_candidate",
   "target_branch": "release/demo",
-  "base_commit": "ecd285718b9bfdafb88e9127e72059d35a5acf63",
-  "parent_runtime_manifest_sha256": "c7b14528972304b2a87ade5273d546cfad9c9fde683a8221d89c6e62ce76cfe6",
-  "runtime_manifest_sha256": "b317e690c69b4c190db85e660aec0f9c15b0497d43b4ece168b31b4ed0a279d9",
-  "verified_runtime_resources": 2842,
+  "base_commit": "efedd662205e806bdd6055acdedbc97b24362a3e",
+  "parent_runtime_manifest_sha256": "b317e690c69b4c190db85e660aec0f9c15b0497d43b4ece168b31b4ed0a279d9",
+  "runtime_manifest_sha256": "a0070ae17a298cdc7bec01d107bdc886bd0afffe41e30a6e1ac12823e017c87e",
+  "verified_runtime_resources": 2843,
   "verification": {
     "runtime": "deploy/materialize_runtime.py",
     "source_and_revision": "ops/verify_demo_release.py",
@@ -662,5 +662,5 @@
     "legacy_entry": "/__demo/public?area=hr&tester=work-rest",
     "section": "#hr/work-rest"
   },
-  "verification_scope": "Portuguese Demo and Fleet shells use the English viewer asset pair and retain separate authorized original downloads."
+  "verification_scope": "Evaluate required certificates for the full saved assignment and open authorized evidence from the same calendar."
 }
